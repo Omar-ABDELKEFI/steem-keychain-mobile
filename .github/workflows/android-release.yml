@@ -225,7 +225,7 @@ jobs:
         run: rm -f android/app/steem-keychain-release.keystore android/app/ephemeral-test.keystore
 
       - name: Upload Android build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: steem-keychain-android-v${{ steps.meta.outputs.version }}-${{ steps.signing.outputs.mode }}
           path: dist-android/*
