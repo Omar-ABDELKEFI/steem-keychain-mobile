@@ -1,0 +1,6 @@
+# Deterministic generated WebView bundle (produced by npm run build:bridge)
+src/shared/components/bridge/html.ts
+
+# Generated compliance / dependency reports
+reports/
+sbom.json

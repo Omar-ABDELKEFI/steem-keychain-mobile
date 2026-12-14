@@ -1,0 +1,54 @@
+version: 2
+updates:
+  # npm dependencies
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 10
+    reviewers:
+      - 'Omar-ABDELKEFI'
+    labels:
+      - 'dependencies'
+      - 'automated'
+    # Group minor and patch updates to reduce PR noise
+    groups:
+      expo:
+        patterns:
+          - 'expo*'
+          - '@expo/*'
+      react-native:
+        patterns:
+          - 'react-native*'
+          - '@react-native*'
+          - '@react-navigation/*'
+      dev-tools:
+        patterns:
+          - '@types/*'
+          - 'eslint*'
+          - '@typescript-eslint/*'
+          - 'typescript'
+    # Auto-merge patch updates for non-crypto dependencies
+    # Crypto deps require manual review
+    ignore:
+      # Never auto-update crypto deps — requires manual security review
+      - dependency-name: 'crypto-es'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-crypto'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'expo-secure-store'
+        update-types: ['version-update:semver-major']
+
+  # GitHub Actions
+  - package-ecosystem: 'github-actions'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+    reviewers:
+      - 'Omar-ABDELKEFI'
+    labels:
+      - 'ci'
+      - 'automated'

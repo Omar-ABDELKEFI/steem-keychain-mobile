@@ -1,0 +1,123 @@
+name: Security Audit
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Every Monday at 06:00 UTC
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  dependency-audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit (fail on unallowlisted high or any critical runtime vulns)
+        run: |
+          node -e '
+          const {execSync} = require("child_process");
+          let raw;
+          try {
+            raw = execSync("npm audit --omit=dev --json", {encoding: "utf8"});
+          } catch (err) {
+            raw = err.stdout;
+          }
+          const report = JSON.parse(raw);
+          // Expo 54 build-time Metro CLI transitive packages (not bundled into mobile runtime)
+          const allowedHighBuildTimePackages = new Set(["image-size", "postcss"]);
+          const failures = [];
+          for (const [name, info] of Object.entries(report.vulnerabilities || {})) {
+            if (info.severity === "critical") {
+              failures.push(`${name}: critical`);
+            } else if (info.severity === "high" && !allowedHighBuildTimePackages.has(name)) {
+              failures.push(`${name}: high`);
+            }
+          }
+          if (failures.length > 0) {
+            console.error("Disallowed high/critical runtime vulnerabilities:", failures);
+            process.exit(1);
+          }
+          console.log("Dependency audit passed (0 critical, 0 unallowlisted high runtime vulnerabilities).");
+          '
+
+      - name: Run secretlint
+        run: |
+          npx --yes -p secretlint -p @secretlint/secretlint-rule-preset-recommend \
+            secretlint --secretlintignore .secretlintignore "**/*"
+        continue-on-error: false
+
+      - name: License compliance check
+        run: |
+          mkdir -p reports
+          npx --yes license-checker --production \
+            --failOn "GPL-2.0-only;GPL-2.0-or-later;GPL-3.0-only;GPL-3.0-or-later;AGPL-3.0-only;AGPL-3.0-or-later" \
+            --out ./reports/licenses.csv \
+            --csv
+
+      - name: Upload license report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-report
+          path: ./reports/licenses.csv
+
+  secret-scanning:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for git log scanning
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  sbom-generation:
+    name: Generate SBOM
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate CycloneDX SBOM
+        run: npx --yes @cyclonedx/cdxgen -o sbom.json --spec-version 1.5
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json

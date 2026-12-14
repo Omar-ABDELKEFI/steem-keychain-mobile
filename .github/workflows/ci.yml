@@ -1,0 +1,36 @@
+name: Enterprise CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  strict-audit:
+    name: 0-Error Code Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Verify Reproducible Bridge Build
+        run: |
+          npm run build:bridge
+          git diff --exit-code src/shared/components/bridge/html.ts
+
+      - name: Run Complete Verification Suite (Types, Tests, Lint, Circular)
+        run: npm run check

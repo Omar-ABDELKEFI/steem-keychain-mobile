@@ -1,0 +1,172 @@
+{
+  "common": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success",
+    "warning": "Warning",
+    "info": "Info",
+    "yes": "Yes",
+    "no": "No",
+    "ok": "OK",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "paste": "Paste",
+    "share": "Share",
+    "search": "Search",
+    "filter": "Filter",
+    "sort": "Sort",
+    "refresh": "Refresh",
+    "settings": "Settings",
+    "help": "Help",
+    "about": "About"
+  },
+  "navigation": {
+    "home": "Home",
+    "wallet": "Wallet",
+    "browser": "Browser",
+    "settings": "Settings",
+    "accounts": "Accounts",
+    "governance": "Governance"
+  },
+  "auth": {
+    "unlock": "Unlock",
+    "lock": "Lock",
+    "enter_pin": "Enter PIN",
+    "confirm_pin": "Confirm PIN",
+    "enter_password": "Enter Password",
+    "wrong_password": "Wrong password",
+    "biometric_prompt": "Authenticate to access your wallet",
+    "biometric_failed": "Biometric authentication failed",
+    "create_password": "Create a password to secure your wallet",
+    "password_hint": "At least 8 characters"
+  },
+  "accounts": {
+    "add_account": "Add Account",
+    "import_account": "Import Account",
+    "remove_account": "Remove Account",
+    "switch_account": "Switch Account",
+    "no_accounts": "No accounts yet",
+    "enter_username": "Enter Steem username",
+    "enter_key": "Enter private key or master password",
+    "invalid_key": "Invalid key",
+    "account_not_found": "Account not found",
+    "account_added": "Account added successfully",
+    "account_removed": "Account removed",
+    "key_types": {
+      "posting": "Posting Key",
+      "active": "Active Key",
+      "memo": "Memo Key",
+      "owner": "Owner Key"
+    }
+  },
+  "wallet": {
+    "balance": "Balance",
+    "available": "Available",
+    "staked": "Staked",
+    "delegated": "Delegated",
+    "savings": "Savings",
+    "pending": "Pending",
+    "send": "Send",
+    "receive": "Receive",
+    "transfer": "Transfer",
+    "power_up": "Power Up",
+    "power_down": "Power Down",
+    "delegate": "Delegate",
+    "claim_rewards": "Claim Rewards",
+    "history": "History",
+    "tokens": "Tokens"
+  },
+  "transfer": {
+    "title": "Transfer",
+    "to": "To",
+    "from": "From",
+    "amount": "Amount",
+    "memo": "Memo",
+    "memo_optional": "Memo (optional)",
+    "confirm_transfer": "Confirm Transfer",
+    "transfer_success": "Transfer successful",
+    "transfer_failed": "Transfer failed",
+    "invalid_amount": "Invalid amount",
+    "invalid_recipient": "Invalid recipient",
+    "insufficient_balance": "Insufficient balance"
+  },
+  "delegation": {
+    "title": "Delegation",
+    "delegatee": "Delegate to",
+    "amount": "Amount (SP)",
+    "confirm_delegation": "Confirm Delegation",
+    "delegation_success": "Delegation successful",
+    "cancel_delegation": "Cancel Delegation",
+    "incoming": "Incoming Delegations",
+    "outgoing": "Outgoing Delegations"
+  },
+  "power": {
+    "power_up_title": "Power Up",
+    "power_down_title": "Power Down",
+    "power_up_success": "Power up successful",
+    "power_down_success": "Power down initiated",
+    "cancel_power_down": "Cancel Power Down"
+  },
+  "governance": {
+    "witnesses": "Witnesses",
+    "proposals": "Proposals",
+    "proxy": "Proxy",
+    "vote": "Vote",
+    "unvote": "Unvote",
+    "set_proxy": "Set Proxy",
+    "clear_proxy": "Clear Proxy"
+  },
+  "browser": {
+    "homepage": "Homepage",
+    "favorites": "Favorites",
+    "history": "History",
+    "new_tab": "New Tab",
+    "close_tab": "Close Tab",
+    "add_favorite": "Add to Favorites",
+    "remove_favorite": "Remove from Favorites"
+  },
+  "settings": {
+    "general": "General",
+    "security": "Security",
+    "rpc_node": "RPC Node",
+    "auto_lock": "Auto-lock",
+    "biometrics": "Biometric Login",
+    "language": "Language",
+    "theme": "Theme",
+    "about": "About",
+    "version": "Version",
+    "clear_data": "Clear Data",
+    "export": "Export",
+    "import": "Import"
+  },
+  "encryption": {
+    "save": "Authenticate to save securely",
+    "retrieve": "Authenticate to unlock"
+  },
+  "errors": {
+    "network_error": "Network error. Please check your connection.",
+    "rpc_error": "RPC error. Trying alternative node...",
+    "broadcast_error": "Failed to broadcast transaction",
+    "unknown_error": "An unknown error occurred"
+  },
+  "request": {
+    "error": {
+      "transfer": {
+        "get_account": "Account @%{to} not found"
+      }
+    }
+  },
+  "unlock": {
+    "authenticate": "Authenticate to unlock your wallet"
+  }
+}

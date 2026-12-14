@@ -1,0 +1,4 @@
+# Historical Firebase GoogleService-Info.plist keys added in b10e222 and removed in
+# a47333a / b5c7231. Git history is intentionally preserved; rotate those keys in GCP.
+b10e22290e1af1fc5544fcec7b2aac489f30efc7:GoogleService-Info.plist:gcp-api-key:6
+b10e22290e1af1fc5544fcec7b2aac489f30efc7:ios/SteemKeychain/GoogleService-Info.plist:gcp-api-key:6

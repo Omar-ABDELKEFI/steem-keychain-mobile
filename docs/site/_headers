@@ -1,0 +1,12 @@
+# Security headers for Steem Keychain Mobile static legal & product pages
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/.well-known/assetlinks.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *

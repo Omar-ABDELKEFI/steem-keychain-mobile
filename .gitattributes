@@ -1,0 +1,4 @@
+# Enforce Unix LF line endings across all platforms
+* text=auto eol=lf
+*.sh text eol=lf
+.husky/* text eol=lf

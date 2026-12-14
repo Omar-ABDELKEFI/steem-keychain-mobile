@@ -1,0 +1,31 @@
+# Global owners (fallback)
+*                                                       @Omar-ABDELKEFI
+
+# Browser & Bridge (security-critical dApp interface)
+src/features/browser/*                                  @Omar-ABDELKEFI
+src/shared/components/bridge/*                          @Omar-ABDELKEFI
+scripts/build-bridge.js                                 @Omar-ABDELKEFI
+
+# Crypto, Storage & Key Management (highest sensitivity)
+src/services/crypto/*                                   @Omar-ABDELKEFI
+src/services/storage/*                                  @Omar-ABDELKEFI
+src/utils/key*                                          @Omar-ABDELKEFI
+src/utils/security*                                     @Omar-ABDELKEFI
+
+# Blockchain Operations, Validation & Auditing
+src/services/steem/*                                    @Omar-ABDELKEFI
+src/utils/authority*                                    @Omar-ABDELKEFI
+src/utils/keychain*                                     @Omar-ABDELKEFI
+src/utils/operationExecutor*                            @Omar-ABDELKEFI
+src/utils/steemEngine*                                  @Omar-ABDELKEFI
+src/utils/steemLibs*                                    @Omar-ABDELKEFI
+src/utils/transactionAudit*                             @Omar-ABDELKEFI
+src/utils/trustedOperations*                            @Omar-ABDELKEFI
+
+# Deep Links (injection risk)
+src/utils/linking*                                      @Omar-ABDELKEFI
+src/utils/steemUri*                                     @Omar-ABDELKEFI
+
+# Native Security & CI/CD Config
+android/app/src/main/res/xml/network_security_config.xml @Omar-ABDELKEFI
+.github/                                                @Omar-ABDELKEFI

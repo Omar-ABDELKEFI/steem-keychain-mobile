@@ -1,0 +1,41 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "jsx": "react",
+    "lib": ["es2022"],
+    "strictNullChecks": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "target": "esnext",
+    "resolveJsonModule": true,
+    "useUnknownInCatchVariables": true,
+    "baseUrl": ".",
+    "typeRoots": ["./types", "./node_modules/@types"],
+    "paths": {
+      "@/features/*": ["./src/features/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/services/*": ["./src/services/*"],
+      "@/config/*": ["./src/config/*"],
+      "@/navigation/*": ["./src/navigation/*"],
+      "@/navigators/*": ["./src/navigators/*"],
+      "@/assets/*": ["./src/assets/*"],
+      "@/utils/*": ["./src/utils/*"],
+      "@/locales/*": ["./src/locales/*"],
+      "@/store/*": ["./src/store/*"]
+    },
+    "types": ["react", "jest"]
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "./node_modules/redux-persist/types",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": ["node_modules", "e2e/**/*"]
+}

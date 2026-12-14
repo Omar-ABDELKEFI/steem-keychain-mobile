@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Steem Keychain Mobile</title>
+  <meta name="description" content="Privacy Policy for Steem Keychain Mobile — a non-custodial Steem blockchain wallet with zero tracking or telemetry." />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0D1117;
+      --surface: #161B22;
+      --border: #262C36;
+      --text: #F0F6FC;
+      --muted: #9BA3B4;
+      --accent: #00D4AA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 28px; }
+    .summary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 28px;
+    }
+    h2 { font-size: 1.25rem; margin-top: 28px; margin-bottom: 10px; }
+    p, li { color: var(--muted); margin-bottom: 10px; }
+    ul { padding-left: 20px; margin-bottom: 14px; }
+    strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <a href="/">&larr; Steem Keychain Mobile</a>
+      <a href="/terms">Terms of Service</a>
+    </div>
+
+    <h1>Privacy Policy</h1>
+    <p class="meta"><strong>Effective date:</strong> May 2026 &bull; <strong>Last updated:</strong> November 2026</p>
+
+    <div class="summary">
+      <strong>Summary:</strong> Steem Keychain Mobile is a non-custodial Steem blockchain wallet. We do <strong>not</strong> collect, track, monetize, or sell any personal data. All private keys and preferences remain encrypted locally on your device.
+    </div>
+
+    <h2>1. Data We Collect</h2>
+    <p><strong>None.</strong> We do not operate central analytics servers, advertising SDKs, or behavioral telemetry services.</p>
+
+    <h2>2. Private Keys &amp; Local Security</h2>
+    <ul>
+      <li>Your private keys and master password are protected locally using authenticated encryption (PBKDF2-HMAC-SHA256 key derivation, AES-256-CBC encryption, and HMAC-SHA256 integrity verification) backed by your device's hardware Keystore / Keychain when biometric unlock is enabled.</li>
+      <li>Private keys <strong>never</strong> leave your device and are never transmitted to any developer server or third party.</li>
+    </ul>
+
+    <h2>3. Network Communications &amp; External Services</h2>
+    <p>To display public blockchain state, prices, and avatars, the application communicates directly from your device with:</p>
+    <ul>
+      <li><strong>Public Steem RPC nodes</strong> (e.g., <code>api.steemit.com</code> or your user-configured RPC node) to query blockchain state and broadcast transactions you explicitly sign.</li>
+      <li><strong>SteemWorld SDS</strong> (<code>sds0.steemworld.org</code>) for account history, delegations, and public chain queries.</li>
+      <li><strong>Public cryptocurrency market feeds</strong> (CoinGecko, Binance, Huobi, Upbit, ProBit, Poloniex, MEXC) for public STEEM/SBD market prices.</li>
+      <li><strong>Public Steem image proxies</strong> (<code>steemitimages.com</code>, <code>images.ecency.com</code>) for public profile avatars.</li>
+      <li><strong>User-visited dApps:</strong> Websites you open inside the built-in browser operate under their own privacy policies.</li>
+      <li><strong>Optional Push Notifications:</strong> Disabled by default. If explicitly enabled and configured in a future build, only your public Steem username and device push token would be registered with the configured notification server — never private keys.</li>
+    </ul>
+
+    <h2>4. Local Preferences &amp; Camera / Biometrics Permissions</h2>
+    <ul>
+      <li><strong>Camera:</strong> Used solely on-device to scan QR codes for account import or payment requests. Images are never stored or uploaded.</li>
+      <li><strong>Biometrics:</strong> Delegated to Android BiometricPrompt / Keystore; raw biometric data is never accessible to the app.</li>
+      <li><strong>Trusted Operations &amp; Bookmarks:</strong> Stored locally on your device and can be cleared anytime in Settings.</li>
+    </ul>
+
+    <h2>5. Children's Privacy</h2>
+    <p>We do not knowingly collect any personal information from children under 13.</p>
+
+    <h2>6. Changes to This Policy</h2>
+    <p>Updates to this Privacy Policy will be published on this page and reflected inside the app's Settings &rarr; Privacy Policy screen.</p>
+
+    <h2>7. Contact</h2>
+    <p>For privacy or support inquiries, contact: <a href="mailto:omarleoni20004@gmail.com">omarleoni20004@gmail.com</a></p>
+  </main>
+</body>
+</html>

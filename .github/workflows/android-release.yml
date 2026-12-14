@@ -1,0 +1,282 @@
+name: Android Release CI/CD
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Android artifact(s) to build'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - apk
+          - aab
+      publish_github_release:
+        description: 'Attach built artifacts to a GitHub Release (requires real keystore secrets)'
+        required: true
+        default: false
+        type: boolean
+      deploy_play_internal:
+        description: 'Upload AAB to Google Play Internal Testing (requires Play Service Account secret)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Quality & Security Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify reproducible WebView bridge build
+        run: |
+          npm run build:bridge
+          git diff --exit-code src/shared/components/bridge/html.ts
+
+      - name: Run full check suite (tsc, jest, eslint, madge)
+        run: npm run check
+
+  build-android:
+    name: Build Android Release (${{ inputs.build_type || 'both' }})
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      version_code: ${{ steps.meta.outputs.version_code }}
+      package_name: ${{ steps.meta.outputs.package_name }}
+      signing_mode: ${{ steps.signing.outputs.mode }}
+      apk_built: ${{ steps.build.outputs.apk_built }}
+      aab_built: ${{ steps.build.outputs.aab_built }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Rebuild WebView bridge bundle
+        run: npm run build:bridge
+
+      - name: Extract app version metadata
+        id: meta
+        run: |
+          VERSION=$(node -e "console.log(require('./package.json').version)")
+          VERSION_CODE=$(node -e "console.log(require('./app.json').expo.android.versionCode)")
+          PACKAGE_NAME=$(node -e "console.log(require('./app.json').expo.android.package)")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "package_name=$PACKAGE_NAME" >> "$GITHUB_OUTPUT"
+          echo "Building $PACKAGE_NAME v$VERSION (versionCode $VERSION_CODE)"
+
+      - name: Configure release signing
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.MYAPP_UPLOAD_KEYSTORE_B64 }}
+          STORE_PASS: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.MYAPP_UPLOAD_KEY_PASSWORD }}
+        run: |
+          IS_TAG="${{ startsWith(github.ref, 'refs/tags/v') }}"
+          PUBLISH_RELEASE="${{ inputs.publish_github_release == true }}"
+          DEPLOY_PLAY="${{ inputs.deploy_play_internal == true }}"
+
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/steem-keychain-release.keystore
+            echo "mode=production" >> "$GITHUB_OUTPUT"
+            echo "store_file=steem-keychain-release.keystore" >> "$GITHUB_OUTPUT"
+            echo "Using production upload keystore from GitHub Secrets."
+          else
+            if [ "$IS_TAG" = "true" ] || [ "$PUBLISH_RELEASE" = "true" ] || [ "$DEPLOY_PLAY" = "true" ]; then
+              echo "::error::Release keystore secrets (MYAPP_UPLOAD_KEYSTORE_B64, MYAPP_UPLOAD_STORE_PASSWORD, MYAPP_UPLOAD_KEY_ALIAS, MYAPP_UPLOAD_KEY_PASSWORD) are required for tag releases, GitHub releases, or Play Store uploads."
+              exit 1
+            fi
+            echo "::warning::Production keystore secrets not configured — generating ephemeral CI test keystore for workflow_dispatch verification only."
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore android/app/ephemeral-test.keystore \
+              -alias ci-test-key \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 1 \
+              -storepass "ephemeral-ci-test" \
+              -keypass "ephemeral-ci-test" \
+              -dname "CN=Steem Keychain CI Test,O=CI,C=US"
+            echo "mode=ephemeral-test" >> "$GITHUB_OUTPUT"
+            echo "store_file=ephemeral-test.keystore" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK / AAB
+        id: build
+        env:
+          APP_ENV: production
+          NODE_ENV: production
+          PROD_STORE_PASS: ${{ secrets.MYAPP_UPLOAD_STORE_PASSWORD }}
+          PROD_KEY_ALIAS: ${{ secrets.MYAPP_UPLOAD_KEY_ALIAS }}
+          PROD_KEY_PASS: ${{ secrets.MYAPP_UPLOAD_KEY_PASSWORD }}
+        run: |
+          BUILD_TYPE="${{ inputs.build_type || 'both' }}"
+          STORE_FILE="${{ steps.signing.outputs.store_file }}"
+
+          if [ "${{ steps.signing.outputs.mode }}" = "production" ]; then
+            S_PASS="$PROD_STORE_PASS"
+            K_ALIAS="$PROD_KEY_ALIAS"
+            K_PASS="$PROD_KEY_PASS"
+          else
+            S_PASS="ephemeral-ci-test"
+            K_ALIAS="ci-test-key"
+            K_PASS="ephemeral-ci-test"
+          fi
+
+          mkdir -p dist-android
+          APK_BUILT=false
+          AAB_BUILT=false
+
+          if [ "$BUILD_TYPE" = "both" ] || [ "$BUILD_TYPE" = "apk" ]; then
+            (
+              cd android && ./gradlew assembleRelease --no-daemon \
+                -PMYAPP_UPLOAD_STORE_FILE="$STORE_FILE" \
+                -PMYAPP_UPLOAD_STORE_PASSWORD="$S_PASS" \
+                -PMYAPP_UPLOAD_KEY_ALIAS="$K_ALIAS" \
+                -PMYAPP_UPLOAD_KEY_PASSWORD="$K_PASS"
+            )
+            APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
+            APK_DEST="dist-android/steem-keychain-v${{ steps.meta.outputs.version }}-vc${{ steps.meta.outputs.version_code }}-${{ steps.signing.outputs.mode }}.apk"
+            cp "$APK_SRC" "$APK_DEST"
+            APK_BUILT=true
+          fi
+
+          if [ "$BUILD_TYPE" = "both" ] || [ "$BUILD_TYPE" = "aab" ]; then
+            (
+              cd android && ./gradlew bundleRelease --no-daemon \
+                -PMYAPP_UPLOAD_STORE_FILE="$STORE_FILE" \
+                -PMYAPP_UPLOAD_STORE_PASSWORD="$S_PASS" \
+                -PMYAPP_UPLOAD_KEY_ALIAS="$K_ALIAS" \
+                -PMYAPP_UPLOAD_KEY_PASSWORD="$K_PASS"
+            )
+            AAB_SRC="android/app/build/outputs/bundle/release/app-release.aab"
+            AAB_DEST="dist-android/steem-keychain-v${{ steps.meta.outputs.version }}-vc${{ steps.meta.outputs.version_code }}-${{ steps.signing.outputs.mode }}.aab"
+            cp "$AAB_SRC" "$AAB_DEST"
+            AAB_BUILT=true
+          fi
+
+          echo "apk_built=$APK_BUILT" >> "$GITHUB_OUTPUT"
+          echo "aab_built=$AAB_BUILT" >> "$GITHUB_OUTPUT"
+
+          ls -lh dist-android/
+          (cd dist-android && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Verify 16 KB page-size alignment on native libraries
+        run: |
+          shopt -s nullglob
+          archives=(dist-android/*.apk dist-android/*.aab)
+          if [ ${#archives[@]} -eq 0 ]; then
+            echo "No APK/AAB archives found to inspect."
+            exit 1
+          fi
+          python3 scripts/check-16kb-alignment.py "${archives[@]}"
+
+      - name: Clean up keystores
+        if: always()
+        run: rm -f android/app/steem-keychain-release.keystore android/app/ephemeral-test.keystore
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: steem-keychain-android-v${{ steps.meta.outputs.version }}-${{ steps.signing.outputs.mode }}
+          path: dist-android/*
+          retention-days: 14
+
+  github-release:
+    name: Publish GitHub Release
+    needs: build-android
+    if: |
+      (startsWith(github.ref, 'refs/tags/v') || inputs.publish_github_release == true) &&
+      needs.build-android.outputs.signing_mode == 'production'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: steem-keychain-android-v${{ needs.build-android.outputs.version }}-${{ needs.build-android.outputs.signing_mode }}
+          path: dist-android
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', needs.build-android.outputs.version) }}
+          generate_release_notes: true
+          files: dist-android/*
+
+  play-store-internal:
+    name: Deploy to Google Play (Internal Track)
+    needs: build-android
+    if: |
+      inputs.deploy_play_internal == true &&
+      needs.build-android.outputs.signing_mode == 'production' &&
+      needs.build-android.outputs.aab_built == 'true'
+    runs-on: ubuntu-latest
+    environment: play-internal
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: steem-keychain-android-v${{ needs.build-android.outputs.version }}-${{ needs.build-android.outputs.signing_mode }}
+          path: dist-android
+
+      - name: Upload AAB to Google Play Internal Track
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ needs.build-android.outputs.package_name }}
+          releaseFiles: dist-android/*.aab
+          track: internal
+          status: draft

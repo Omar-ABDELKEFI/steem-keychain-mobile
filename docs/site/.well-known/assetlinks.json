@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "tech.steemhub.keychain",
+      "sha256_cert_fingerprints": [
+        "A9:34:0E:FF:99:08:95:B0:83:9E:5F:18:4D:59:40:7E:C2:D8:43:5A:29:3D:38:ED:2B:81:AF:67:12:33:3B:4E",
+        "59:08:6B:C4:74:29:FD:50:60:CC:CB:F9:FD:19:34:F7:01:2E:83:6E:BA:F5:7D:BD:F3:6B:89:7E:4C:74:B0:0E"
+      ]
+    }
+  }
+]

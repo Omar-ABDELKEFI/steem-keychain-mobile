@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network Security Configuration for Steem Keychain Mobile
+
+  This config restricts which certificates the app trusts:
+  1. Only system CAs are trusted (no user-installed certificates)
+  2. This prevents MITM attacks using proxy tools like Charles/Fiddler
+  3. In debug builds, user certs are allowed for development
+-->
+<network-security-config>
+    <!-- Base config: only trust system CAs -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Allow cleartext for local Metro bundler and emulators in dev builds -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">10.0.3.2</domain>
+    </domain-config>
+
+    <!-- Allow user-installed debug proxy certificates strictly in debug builds -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

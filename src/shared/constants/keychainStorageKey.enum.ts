@@ -1,0 +1,71 @@
+/**
+ * Steem Keychain Mobile - Storage Key Enums
+ *
+ * Keys used for AsyncStorage and SecureStore.
+ */
+
+export enum KeychainStorageKeyEnum {
+  // Account management
+  ACCOUNTS = 'accounts',
+  ACTIVE_ACCOUNT_NAME = 'active_account_name',
+  FAVORITE_USERS = 'transfer_to',
+
+  // RPC configuration
+  RPC_LIST = 'rpc',
+  CURRENT_RPC = 'current_rpc',
+  CUSTOM_RPC_LIST = 'CUSTOM_RPC_LIST',
+  SWITCH_RPC_AUTO = 'switchRpcAuto',
+
+  // Auto-claim settings
+  CLAIM_REWARDS = 'claimRewards',
+  CLAIM_ACCOUNTS = 'claimAccounts',
+  CLAIM_SAVINGS = 'claimSavings',
+
+  // Security
+  AUTOLOCK = 'autolock',
+  __MK = '__MK',
+  SECURE_MK = 'SECURE_MK',
+  MK_HASH = 'MK_HASH',
+  IS_BIOMETRICS_LOGIN_ENABLED = 'IS_BIOMETRICS_LOGIN_ENABLED',
+  IS_BIOMETRICS_LOGIN_REFUSED = 'IS_BIOMETRICS_LOGIN_REFUSED',
+  UNLOCK_FAIL_COUNT = 'UNLOCK_FAIL_COUNT',
+  UNLOCK_LOCK_UNTIL = 'UNLOCK_LOCK_UNTIL',
+
+  // Request handling
+  __REQUEST_HANDLER = '__REQUEST_HANDLER',
+  NO_CONFIRM = 'no_confirm',
+
+  // Wallet settings
+  WALLET_HISTORY_FILTERS = 'walletHistoryFilters',
+  HIDDEN_TOKENS = 'hidden_tokens',
+
+  // UI preferences
+  HIDE_SUGGESTION_PROXY = 'HIDE_SUGGESTION_PROXY',
+  ACTIVE_THEME = 'ACTIVE_THEME',
+  SKIP_TUTORIAL = 'SKIP_TUTORIAL',
+  BROWSER_TUTORIAL_SHOWN = 'BROWSER_TUTORIAL_SHOWN',
+
+  // Version tracking
+  LOCAL_STORAGE_VERSION = 'LOCAL_STORAGE_VERSION',
+  ACCOUNT_STORAGE_VERSION = 'ACCOUNT_STORAGE_VERSION',
+  LAST_VERSION_UPDATE = 'LAST_VERSION_UPDATE',
+  PROPOSAL_NOTIFIED = 'PROPOSAL_NOTIFIED',
+
+  // Analytics
+  ANALYTICS_SETTINGS = 'ANALYTICS_SETTINGS',
+  GA_CLIENT_ID = 'GA_CLIENT_ID',
+  ANALYTICS_FIRST_ACCOUNT_EVENT_SENT = 'ANALYTICS_FIRST_ACCOUNT_EVENT_SENT',
+
+  // Multisig
+  MULTISIG_CONFIG = 'MULTISIG_CONFIG',
+
+  // Key management
+  NO_KEY_CHECK = 'NO_KEY_CHECK',
+  WITNESS_LAST_SIGNING_KEY = 'WITNESS_LAST_SIGNING_KEY',
+
+  // Swap
+  SWAP_LAST_USED_TOKENS = 'SWAP_LAST_USED_TOKENS',
+
+  // Other
+  LAST_VESTING_ROUTES = 'LAST_VESTING_ROUTES',
+}

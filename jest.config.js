@@ -1,0 +1,31 @@
+module.exports = {
+  testEnvironment: 'node',
+  transform: {
+    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
+  },
+  transformIgnorePatterns: [
+    'node_modules/(?!(crypto-es|@steempro/dsteem|i18n-js|make-plural|@react-navigation|react-navigation|react-native|@react-native|expo|@expo|react-native-root-toast|react-native-root-siblings)/)',
+  ],
+  moduleNameMapper: {
+    '^actions/(.*)$': '<rootDir>/src/actions/$1',
+    '^api/(.*)$': '<rootDir>/src/api/$1',
+    '^assets/(.*)$': '<rootDir>/src/assets/$1',
+    '^components/(.*)$': '<rootDir>/src/components/$1',
+    '^config/(.*)$': '<rootDir>/src/config/$1',
+    '^enums/(.*)$': '<rootDir>/src/enums/$1',
+    '^hooks/(.*)$': '<rootDir>/src/hooks/$1',
+    '^interfaces/(.*)$': '<rootDir>/src/interfaces/$1',
+    '^locales/(.*)$': '<rootDir>/src/locales/$1',
+    '^navigators/(.*)$': '<rootDir>/src/navigators/$1',
+    '^reducers/(.*)$': '<rootDir>/src/reducers/$1',
+    '^reducers$': '<rootDir>/src/reducers',
+    '^screens/(.*)$': '<rootDir>/src/screens/$1',
+    '^store$': '<rootDir>/src/store',
+    '^utils/(.*)$': '<rootDir>/src/utils/$1',
+    '^src/(.*)$': '<rootDir>/src/$1',
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  testMatch: ['**/__tests__/**/*.test.ts', '**/__tests__/**/*.test.tsx'],
+  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.d.ts', '!src/__tests__/**'],
+};
