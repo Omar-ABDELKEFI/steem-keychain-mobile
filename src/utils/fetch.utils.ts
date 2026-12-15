@@ -37,9 +37,10 @@ export async function fetchWithTimeout(
   }
 
   try {
+    const signal: unknown = controller.signal;
     return await fetch(url, {
       ...init,
-      signal: controller.signal as unknown as NonNullable<RequestInit['signal']>,
+      signal: signal as NonNullable<RequestInit['signal']>,
     });
   } finally {
     clearTimeout(timeoutId);
