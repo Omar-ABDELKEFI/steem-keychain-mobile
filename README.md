@@ -22,6 +22,15 @@ Steem Keychain Mobile is a secure, non-custodial wallet and Web3 dApp browser fo
 - [dApp Integration Guide](./docs/DAPP_INTEGRATION.md) — JavaScript bridge API reference for web developers.
 - [Deep Link Specification](./docs/DEEP_LINK_INTEGRATION.md) — URI schemes and operation payloads for mobile deep links.
 
+## Community
+
+- Ask questions or discuss ideas in [GitHub Discussions](https://github.com/Omar-ABDELKEFI/steem-keychain-mobile/discussions).
+- Report reproducible bugs with the [bug report template](https://github.com/Omar-ABDELKEFI/steem-keychain-mobile/issues/new?template=bug_report.md); suggest features with the [feature request template](https://github.com/Omar-ABDELKEFI/steem-keychain-mobile/issues/new?template=feature_request.md).
+- Read [Contributing](./CONTRIBUTING.md) before opening a pull request.
+- Report security vulnerabilities privately using the instructions in [SECURITY.md](./SECURITY.md).
+
+Never include seed phrases, private keys, wallet passwords, or real signing data in issues, discussions, screenshots, or logs. Use a disposable test account for development.
+
 ## Getting Started
 
 ### Prerequisites
@@ -66,6 +75,8 @@ npm run lint            # ESLint static analysis
 npm run check:circular  # Madge circular dependency audit
 npm run build:bridge    # Reproducibly build the WebView crypto bridge
 ```
+
+Pull requests also run the shared quality checks and build the iOS app for the simulator on a macOS runner.
 
 ## License
 
