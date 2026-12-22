@@ -1,0 +1,52 @@
+name: iOS Simulator Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-simulator-build:
+    name: Build iOS app for Simulator
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Verify reproducible WebView bridge build
+        run: |
+          npm run build:bridge
+          git diff --exit-code src/shared/components/bridge/html.ts
+
+      - name: Install CocoaPods dependencies
+        run: pod install --deployment --project-directory=ios
+
+      - name: Build iOS Simulator app
+        run: >-
+          xcodebuild
+          -workspace ios/SteemKeychain.xcworkspace
+          -scheme SteemKeychain
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+          build

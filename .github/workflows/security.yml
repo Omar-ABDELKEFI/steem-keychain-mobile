@@ -114,7 +114,9 @@ jobs:
         run: npm ci
 
       - name: Generate CycloneDX SBOM
-        run: npx --yes @cyclonedx/cdxgen -o sbom.json --spec-version 1.5
+        # This repository's dependency lockfile is npm. Explicitly selecting npm
+        # prevents cdxgen from probing CocoaPods on the Linux runner.
+        run: npx --yes @cyclonedx/cdxgen --type npm -o sbom.json --spec-version 1.5
 
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@v4
